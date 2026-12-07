@@ -47,3 +47,11 @@ po/*~
 
 # RStudio Connect folder
 rsconnect/
+# macOS system files
+.DS_Store
+
+# Stata temporary and log files
+*.log
+*.smcl
+*.stswp
+*.tmp
