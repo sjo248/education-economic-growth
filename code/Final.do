@@ -158,19 +158,15 @@ save "data/processed/OECDonly.dta", replace
 xtsum y logy q r ed1 ed2
 
 
-* relationship between variables
-
-***VIF***
-
+*multicollinearity
 collin logy q r ed1 ed2
 
-* partial correlations
-
+*partial correlations
 pcorr logy q r ed1 ed2
-pcorr  q logy r ed1 ed2
-pcorr  r logy q  ed1 ed2
-pcorr ed1  logy q r ed2
-pcorr ed2  logy q r ed1
+pcorr q logy r ed1 ed2
+pcorr r logy q ed1 ed2
+pcorr ed1 logy q r ed2
+pcorr ed2 logy q r ed1
 
 
 * Breusch Pagan LM test for random effects
@@ -192,6 +188,7 @@ estimates store fixed2
 quietly xtreg y logy q r ed1 ed2 , re vce(cluster countrycode2)
 estimates store random2
 
+set seed 12345
 rhausman fixed2 random2, cluster
 
 * ICC
@@ -202,24 +199,28 @@ estat icc
 * Model 1
 xtmixed y logy q r ed1 ed2 ||countrycode2: , vce(cluster countrycode2)
 
-* Checking for normality
+*residual diagnostics
+
 quietly xtmixed y logy q r ed1 ed2 ||countrycode2: , vce(cluster countrycode2)
 
 predict double xb, xb
 predict double re, residuals
-gen re1 = re<-8 | re>8
-gen countryperiod ="IRL_2015" if re>8 
-replace countryperiod ="LVA_1990" if re<-8
+
+gen re1 = abs(re) > 8 if !missing(re)
+gen countryperiod = countrycode + "_" + string(period) if re1 == 1
 
 scatter re xb,  mcolor(black) msize(small) ylabel( , angle(horizontal) nogrid) || scatter re xb if re1==1, mlabel(countryperiod) mcolor(black) msize(small) ylabel( , angle(horizontal) nogrid)
+qnorm re
 
-* without outliers
+*sensitivity analysis excluding outliers
+preserve
 
 drop if re1 == 1
+xtmixed y logy q r ed1 ed2 ||countrycode2:, vce(cluster countrycode2)
 
-xtmixed y logy q r ed1 ed2||countrycode2: , vce(cluster countrycode2)  
+restore
 
-* Stepwise-elimination
+*stepwise variable selection
 
 clear all 
 use "data/processed/OECDonly.dta", clear
@@ -229,7 +230,7 @@ stepwise, pr(0.10): regress  y logy q r ed1 ed2
 **says to eliminate r (Model 2)
 xtmixed  y logy q ed1 ed2||countrycode2:, vce(cluster countrycode2)
 
-* Wald test
+* Wald tests
 
 quietly:  xtmixed y logy q r ed1 ed2 ||countrycode2:, vce(cluster countrycode2)
 test r
@@ -243,10 +244,11 @@ xtmixed  y logy q ed2 ||countrycode2:, vce(cluster countrycode2)
 
 *random slopes
 
-***Model 3***
+* Model 3
 xtmixed y logy q ed1 ed2 ||countrycode2: ed2, vce(cluster countrycode2) 
 
-*** AIC***
+*model comparison (AIC)
+
 quietly xtmixed y logy q ed1 ed2 ||countrycode2: , vce(cluster countrycode2)
 estat ic
 
