@@ -20,7 +20,7 @@ capture which missings
 if _rc ssc install missings
 
 capture which collin
-if _rc ssc install collin
+if _rc net install collin, from("https://stats.oarc.ucla.edu/stat/stata/ado/analysis")
 
 capture which xtserial
 if _rc net install st0039, from("https://www.stata-journal.com/software/sj3-2")
