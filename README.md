@@ -65,7 +65,7 @@ The script requires the additional Stata packages missings, collin, xtserial, xt
 
 ## Note on reproducibility
 
-The original analysis was conducted in January 2021. In December 2026, the code was revised with AI-assisted documentation, portable file paths, data validation checks and improvements to the residual diagnostics.
+The original analysis was conducted in January 2021. In December 2026, the code was revised to improve documentation, portability, data validation and residual diagnostics.
 
 The original model specifications have been retained. The revised script has not yet been execution-tested in Stata.
 
