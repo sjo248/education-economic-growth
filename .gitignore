@@ -55,3 +55,10 @@ rsconnect/
 *.smcl
 *.stswp
 *.tmp
+# Research datasets
+data/raw/*
+data/processed/*
+
+# Retain data documentation
+!data/raw/README.md
+!data/processed/README.md
