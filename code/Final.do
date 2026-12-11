@@ -12,6 +12,7 @@ Repository preparation: December 2026.
 
 clear all
 set more off
+capture mkdir "data/processed"
 capture log close
 log using "analysis.log", text replace
 
@@ -63,6 +64,9 @@ bysort countrycode (year): gen growth_rate_gdp = ((percapita_gdp[_n]/percapita_g
 
 *construct five-year periods
 gen period = 5 * floor(year/5)
+
+*create average GDP per capita growth per period
+bysort countrycode period: egen avpcgdp_growth = mean(growth_rate_gdp)
 
 
 *create average population growth rate per period
